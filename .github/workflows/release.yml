@@ -27,8 +27,7 @@ jobs:
         run: |
           uv build
       - name: Publish the Python distributions to PyPI
-        run: |
-          uv publish --trusted-publishing=always dist/django_s3_file_field-*
+        uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
 
   publish-python-client:
     runs-on: ubuntu-26.04
@@ -51,8 +50,7 @@ jobs:
         run: |
           uv build --package django-s3-file-field-client
       - name: Publish the Python distributions to PyPI
-        run: |
-          uv publish --trusted-publishing=always dist/django_s3_file_field_client-*
+        uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
 
   publish-javascript-client:
     runs-on: ubuntu-26.04
