@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from concurrent.futures import ThreadPoolExecutor
+from contextlib import closing
 from dataclasses import dataclass
 import io
 from typing import TYPE_CHECKING, BinaryIO, ClassVar, Self
@@ -142,16 +142,14 @@ class S3FileFieldClient:
                 raise S3FileFieldError("The file is shorter than its size.")
             return part_bytes, presigned_part
 
-        # Use an explicit executor, to avoid https://github.com/ebonnal/streamable/issues/149
-        with ThreadPoolExecutor(
-            max_workers=self._concurrency, thread_name_prefix="s3_file_field_client"
-        ) as executor:
-            completed_parts = (
-                stream(presigned_parts)
-                .map(read_part)
-                .map(star(self._upload_part), concurrency=executor, as_completed=True)
-            )
-            return sorted(completed_parts, key=lambda part: part["part_number"])
+        completed_parts = (
+            stream(presigned_parts)
+            .map(read_part)
+            .map(star(self._upload_part), concurrency=self._concurrency, as_completed=True)
+        )
+        # When a part fails, closing waits for the parts in progress before the error is raised
+        with closing(iter(completed_parts)) as completed_parts_iter:
+            return sorted(completed_parts_iter, key=lambda part: part["part_number"])
 
     def _complete_upload(
         self, initiation: InitiationResponse, completed_parts: list[CompletedPart]
