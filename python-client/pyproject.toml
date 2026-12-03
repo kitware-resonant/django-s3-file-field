@@ -37,7 +37,8 @@ classifiers = [
 dependencies = [
   "requests",
   "retryable-requests>=1.0",
-  "streamable>=2.0",
+  # Fixes https://github.com/ebonnal/streamable/issues/149
+  "streamable>=2.1",
   "tenacity",
   # Python 3.15 natively supports TypedDict "closed=True" (PEP 728)
   "typing-extensions>=4.13; python_version < '3.15'",

@@ -760,7 +760,7 @@ dependencies = [
 requires-dist = [
     { name = "requests" },
     { name = "retryable-requests", specifier = ">=1.0" },
-    { name = "streamable", specifier = ">=2.0" },
+    { name = "streamable", specifier = ">=2.1" },
     { name = "tenacity" },
     { name = "typing-extensions", marker = "python_full_version < '3.15'", specifier = ">=4.13" },
 ]
