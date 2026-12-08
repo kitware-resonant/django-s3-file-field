@@ -4,8 +4,6 @@ services:
     environment:
       AWS_ACCESS_KEY_ID: seaweedAccessKey
       AWS_SECRET_ACCESS_KEY: seaweedSecretKey
-      WEED_ADMIN_USER: seaweedAdmin
-      WEED_ADMIN_PASSWORD: seaweedAdminPassword
     healthcheck:
       test: ["CMD", "curl", "--fail", "--silent", "http://localhost:8333/healthz"]
       start_period: 30s
