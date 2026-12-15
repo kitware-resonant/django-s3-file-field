@@ -24,7 +24,7 @@ class SignedModelFactory[T: SignedModel](factory.Factory[T]):
     def _build(cls, model_class: type[T], *args: Any, **kwargs: Any) -> T:
         # SignedModel field values cannot be passed directly to __init__, as its wrap
         # validator would attempt to unsign them; use model_construct, as the library does.
-        return model_class.model_construct(*args, **kwargs)
+        return model_class.model_construct(*args, **kwargs)  # type: ignore[return-value]  # See: https://github.com/pydantic/pydantic/issues/14556
 
 
 class UploadTokenFactory(SignedModelFactory[UploadToken]):
