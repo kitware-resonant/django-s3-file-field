@@ -16,7 +16,7 @@ from ._pydantic_utils import (
 
 
 class InitiationRequest(BaseModel, frozen=True, extra="forbid"):
-    field: S3FileFieldRef
+    field: S3FileFieldRef  # type: ignore[misc]  # See the comment on "S3FileFieldRef"
     file_name: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1)]
     file_size: Annotated[int, Field(gt=0)]
     content_type: MimeType
@@ -40,7 +40,7 @@ class InitiationRequest(BaseModel, frozen=True, extra="forbid"):
 class UploadToken(SignedModel, frozen=True, extra="forbid"):
     salt = "s3_file_field.UploadToken"
 
-    field: S3FileFieldRef
+    field: S3FileFieldRef  # type: ignore[misc]  # See the comment on "S3FileFieldRef"
     upload_id: str
     object_key: str
 
@@ -89,7 +89,7 @@ class CompletionResponse(BaseModel, frozen=True, extra="forbid"):
 class FieldValue(SignedModel, frozen=True, extra="forbid"):
     salt = "s3_file_field.FieldValue"
 
-    field: S3FileFieldRef
+    field: S3FileFieldRef  # type: ignore[misc]  # See the comment on "S3FileFieldRef"
     # The server never mints empty object keys; an empty name would also be treated as an
     # empty value by "django.forms.FileField.to_python", changing the meaning of the value
     object_key: Annotated[str, StringConstraints(min_length=1)]

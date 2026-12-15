@@ -105,6 +105,11 @@ def _serialize_s3_file_field_ref(value: S3FileField) -> str:
     return value.id
 
 
+# mypy tries to infer a Pydantic model's constructor parameter type from the "__set__" of the
+# attribute's type; however, Pydantic models here just hold an S3FileField instance, so trying to
+# look at "__set__" would just confuse things, given all that Django does; thus, attributes with
+# this type need a "type: ignore[misc]".
+# See: https://github.com/typeddjango/django-stubs/issues/3937
 S3FileFieldRef = Annotated[
     S3FileField,
     PlainValidator(_validate_s3_file_field_ref, json_schema_input_type=str),
