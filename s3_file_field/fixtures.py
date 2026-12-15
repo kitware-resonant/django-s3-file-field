@@ -35,6 +35,8 @@ def s3ff_field_value_factory() -> Callable[[File[bytes], S3FileField], str]:
     """Return a function to produce a valid field_value from a File object."""
 
     def s3ff_field_value_factory(file_object: File[bytes], field: S3FileField) -> str:
+        if file_object.name is None:
+            raise ValueError("The file object must have a name.")
         field_value = FieldValue.model_construct(
             field=field,
             object_key=file_object.name,

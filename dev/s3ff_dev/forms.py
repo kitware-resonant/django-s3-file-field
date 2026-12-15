@@ -17,8 +17,8 @@ class ResourceForm(ModelForm[Resource]):
     )
 
     # Disable these fields always, to exercise that state of the widget
-    s3ff_disabled_blob = Resource._meta.get_field("s3ff_disabled_blob").formfield(disabled=True)
-    s3ff_disabled_existing_blob = Resource._meta.get_field("s3ff_disabled_existing_blob").formfield(
+    s3ff_disabled_blob = Resource._meta.get_field("s3ff_disabled_blob").formfield(disabled=True)  # type: ignore[union-attr]  # See: https://github.com/typeddjango/django-stubs/issues/3938
+    s3ff_disabled_existing_blob = Resource._meta.get_field("s3ff_disabled_existing_blob").formfield(  # type: ignore[union-attr]  # See: https://github.com/typeddjango/django-stubs/issues/3938
         disabled=True
     )
 
