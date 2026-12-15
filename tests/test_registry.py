@@ -31,9 +31,9 @@ def ephemeral_s3ff_field() -> Generator[S3FileField]:
         blob = S3FileField()
 
     field = EphemeralResource._meta.get_field("blob")
-    yield field
+    yield field  # type: ignore[misc]  # See: https://github.com/typeddjango/django-stubs/issues/3938
     # The registry state is global to the process, so attempt to clean up
-    del _registry._fields[field.id]
+    del _registry._fields[field.id]  # type: ignore[union-attr]  # See: https://github.com/typeddjango/django-stubs/issues/3938
 
 
 def test_field_id(s3ff_field: S3FileField) -> None:
@@ -86,7 +86,7 @@ def test_registry_register_field_multiple(ephemeral_s3ff_field: S3FileField) -> 
 
     duplicate_field = EphemeralResource._meta.get_field("blob")
     # Sanity check
-    assert duplicate_field.id == ephemeral_s3ff_field.id
+    assert duplicate_field.id == ephemeral_s3ff_field.id  # type: ignore[union-attr]  # See: https://github.com/typeddjango/django-stubs/issues/3938
     assert duplicate_field is not ephemeral_s3ff_field
     # The most recently registered field should by stored
-    assert _registry.get_field(duplicate_field.id) is duplicate_field
+    assert _registry.get_field(duplicate_field.id) is duplicate_field  # type: ignore[union-attr]  # See: https://github.com/typeddjango/django-stubs/issues/3938
