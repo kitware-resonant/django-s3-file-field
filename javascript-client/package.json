@@ -33,11 +33,11 @@
     "p-map": "^7.1.1"
   },
   "devDependencies": {
-    "@biomejs/biome": "2.6.10",
+    "@biomejs/biome": "2.6.11",
     "@resonant/biome-config": "0.5.0",
     "npm-run-all2": "9.1.0",
-    "rimraf": "6.1.4",
-    "typescript": "7.0.2"
+    "rimraf": "6.1.5",
+    "typescript": "7.1.2"
   },
   "engines": {
     "node": ">=22"
