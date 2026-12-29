@@ -24,7 +24,7 @@ class S3FormFileField(FileField):
         "invalid": "Not a valid signed S3 upload.",
     }
 
-    def __init__(self, *, model_field: S3FileField, **kwargs: Any) -> None:
+    def __init__(self, *, model_field: S3FileField[Any, Any], **kwargs: Any) -> None:
         self.model_field = model_field
         super().__init__(**kwargs)
 

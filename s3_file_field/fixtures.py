@@ -1,7 +1,7 @@
 # This module shouldn't be imported explicitly, as it will be loaded by pytest via entry point.
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, cast
+from typing import TYPE_CHECKING, Any, cast
 
 from django.core.files.base import ContentFile
 from django.core.files.storage import default_storage
@@ -31,10 +31,10 @@ def stored_file_object() -> Generator[File[bytes]]:
 
 
 @pytest.fixture
-def s3ff_field_value_factory() -> Callable[[File[bytes], S3FileField], str]:
+def s3ff_field_value_factory() -> Callable[[File[bytes], S3FileField[Any, Any]], str]:
     """Return a function to produce a valid field_value from a File object."""
 
-    def s3ff_field_value_factory(file_object: File[bytes], field: S3FileField) -> str:
+    def s3ff_field_value_factory(file_object: File[bytes], field: S3FileField[Any, Any]) -> str:
         if file_object.name is None:
             raise ValueError("The file object must have a name.")
         field_value = FieldValue.model_construct(

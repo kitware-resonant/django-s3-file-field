@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 import logging
-from typing import TYPE_CHECKING, Any, Final, override
+from typing import TYPE_CHECKING, Any, Final, Self, override
 from uuid import uuid4
 
 from django.conf import settings
@@ -16,7 +16,35 @@ if TYPE_CHECKING:
 
     from django import forms
     from django.core.checks import CheckMessage
+    from django.core.files import File
     from django.db import models
+    from typing_extensions import TypeVar
+
+    # These generic parameters are already provided by django-stubs, but we can constrain the
+    # default for "_SetT_contra" further; note that even non-nullable field instances must accept
+    # None for setting, in order to clear the field.
+    _SetT_contra = TypeVar("_SetT_contra", contravariant=True, default=str | File[Any] | None)
+    _GetT_co = TypeVar("_GetT_co", covariant=True, default=str)
+
+    # "S3FileField" is generic at type-checking time (when used with the django-stubs Mypy plugin).
+    # Declaring the field on a model and using that attribute should work fine (and provide
+    # correct type information), and downstream code should rarely need to annotate a reference to
+    # an S3FileField instance.
+    #
+    # Internally, such references are annotated "S3FileField[Any, Any]", because:
+    # * A simple "S3FileField" would not match nullable field instances, which (while rare) have a
+    #   broader "_GetT_co" type of "str | None".
+    # * Within the class, "self" is "S3FileField[_SetT_contra, _GetT_co]" with both unsolved.
+    #   Calling "register_field(self)" requires "register_field" to accept "Any" types, since the
+    #   actual solved types could be different from the defaults.
+    # * The Pydantic Mypy plugin (inaccurately) types a model's constructor argument by the set
+    #   type ("_SetT_contra") of the attribute, so models with an "S3FileFieldRef" attribute must
+    #   have a set type of "Any" for the constructor to accept a field.
+    # * Within this library, there are minimal type-checking benefits to more specificity, as the
+    #   attribute set and get operations aren't currently used by any internal code.
+    class _FileFieldBase(FileField[_SetT_contra, _GetT_co]): ...
+else:
+    _FileFieldBase = FileField
 
 logger = logging.getLogger(__name__)
 
@@ -41,7 +69,7 @@ class S3FileDescriptor(FileDescriptor):
         super().__set__(instance, value)
 
 
-class S3FileField(FileField):
+class S3FileField(_FileFieldBase):
     """
     A django model field that is similar to a file field.
 
@@ -54,6 +82,11 @@ class S3FileField(FileField):
     )
 
     descriptor_class = S3FileDescriptor
+
+    # Allow type annotations for this class to work at runtime, which is needed for Pydantic.
+    # At type-checking time, this is already provided by the django-stubs Mypy plugin.
+    def __class_getitem__(cls, _key: object, /) -> type[Self]:
+        return cls
 
     def __init__(self, *args: Any, max_size: int | None = None, **kwargs: Any) -> None:
         kwargs.setdefault("max_length", _DEFAULT_MAX_LENGTH)

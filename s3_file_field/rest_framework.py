@@ -26,7 +26,7 @@ class S3FileSerializerField(FileSerializerField):
     def __init__(
         self,
         *,
-        model_field: S3FileField | None = None,
+        model_field: S3FileField[Any, Any] | None = None,
         read_only: bool = False,
         required: bool | None = None,
         allow_null: bool | None = None,
@@ -78,7 +78,7 @@ class S3FileSerializerField(FileSerializerField):
                 self.allow_null = model_field.blank
 
     @property
-    def model_field(self) -> S3FileField:
+    def model_field(self) -> S3FileField[Any, Any]:
         # bind() ensures this is set (or immediately fails) for any writable field attached to a
         # Serializer, but the field could still have been instantiated stand-alone
         if self._model_field is None:
