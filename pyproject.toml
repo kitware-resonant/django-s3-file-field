@@ -75,7 +75,7 @@ pytest = [
 dev = [
   "django==6.1.4",
   "django-browser-reload==1.21.0",
-  "django-debug-toolbar==8.0.0",
+  "django-debug-toolbar==9.0.0",
   "django-extensions==4.1",
   "django-stubs-ext==6.1.4",
   "ipython==9.19.1",
