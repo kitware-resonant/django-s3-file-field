@@ -70,16 +70,9 @@ class S3FileDescriptor(FileDescriptor):
 
 
 class S3FileField(_FileFieldBase):
-    """
-    A django model field that is similar to a file field.
+    """A model FileField which supports uploading files directly to S3."""
 
-    Except it supports directly uploading the file to S3 via the UI
-    """
-
-    description = (
-        "A file field which is supports direct uploads to S3 via the "
-        "UI and fallsback to uploaded to <randomuuid>/filename."
-    )
+    description = "File (direct upload to S3)"
 
     descriptor_class = S3FileDescriptor
 
