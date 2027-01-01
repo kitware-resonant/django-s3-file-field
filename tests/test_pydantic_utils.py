@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from datetime import UTC, datetime
-from typing import TYPE_CHECKING, cast
+from typing import TYPE_CHECKING, Any, cast
 
 from freezegun import freeze_time
 from pydantic import BaseModel, TypeAdapter, ValidationError
@@ -96,7 +96,7 @@ def test_signed_model_nested() -> None:
     assert ExampleEnvelopeModel.model_validate(dumped) == envelope
 
 
-S3_FILE_FIELD_REF_ADAPTER: TypeAdapter[S3FileField] = TypeAdapter(S3FileFieldRef)
+S3_FILE_FIELD_REF_ADAPTER: TypeAdapter[S3FileField[Any, str | None]] = TypeAdapter(S3FileFieldRef)
 
 
 def test_s3_file_field_ref_round_trip() -> None:

@@ -31,10 +31,12 @@ def stored_file_object() -> Generator[File[bytes]]:
 
 
 @pytest.fixture
-def s3ff_field_value_factory() -> Callable[[File[bytes], S3FileField[Any, Any]], str]:
+def s3ff_field_value_factory() -> Callable[[File[bytes], S3FileField[Any, str | None]], str]:
     """Return a function to produce a valid field_value from a File object."""
 
-    def s3ff_field_value_factory(file_object: File[bytes], field: S3FileField[Any, Any]) -> str:
+    def s3ff_field_value_factory(
+        file_object: File[bytes], field: S3FileField[Any, str | None]
+    ) -> str:
         if file_object.name is None:
             raise ValueError("The file object must have a name.")
         field_value = FieldValue.model_construct(

@@ -30,7 +30,7 @@ class S3PlaceholderFile(_FileBase):
     size: int
     _file: IO[Any] | None
 
-    def __init__(self, field: S3FileField[Any, Any], name: str, size: int) -> None:
+    def __init__(self, field: S3FileField[Any, str | None], name: str, size: int) -> None:
         super().__init__(None, name)
         self.storage = field.storage
         # The size is attested by the signed FieldValue, so the storage needn't be queried for it
@@ -62,7 +62,7 @@ class S3PlaceholderFile(_FileBase):
             self._file.close()
 
     @classmethod
-    def from_field_value(cls, field_value: str, field: S3FileField[Any, Any]) -> Self | None:
+    def from_field_value(cls, field_value: str, field: S3FileField[Any, str | None]) -> Self | None:
         try:
             parsed = FieldValue.model_validate(field_value)
         except PydanticValidationError:

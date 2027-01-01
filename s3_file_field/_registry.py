@@ -12,7 +12,7 @@ if TYPE_CHECKING:
 
     from .fields import S3FileField
 
-    FieldsDictType = WeakValueDictionary[str, S3FileField[Any, Any]]
+    FieldsDictType = WeakValueDictionary[str, S3FileField[Any, str | None]]
     StoragesDictType = WeakValueDictionary[int, Storage]
 
 
@@ -20,7 +20,7 @@ _fields: FieldsDictType = WeakValueDictionary()
 _storages: StoragesDictType = WeakValueDictionary()
 
 
-def register_field(field: S3FileField[Any, Any]) -> None:
+def register_field(field: S3FileField[Any, str | None]) -> None:
     field_id = field.id
     if field_id in _fields and _fields[field_id] is not field:
         # This might be called multiple times, but it should always be consistent
@@ -38,12 +38,12 @@ def register_field(field: S3FileField[Any, Any]) -> None:
     _storages[storage_label] = storage
 
 
-def get_field(field_id: str) -> S3FileField[Any, Any]:
+def get_field(field_id: str) -> S3FileField[Any, str | None]:
     """Get an S3FileFields by its __str__."""
     return _fields[field_id]
 
 
-def iter_fields() -> Iterator[S3FileField[Any, Any]]:
+def iter_fields() -> Iterator[S3FileField[Any, str | None]]:
     """Iterate over the S3FileFields in use."""
     return _fields.values()
 

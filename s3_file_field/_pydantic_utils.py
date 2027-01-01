@@ -89,7 +89,7 @@ class SignedModel(BaseModel, frozen=True, extra="forbid"):
         return self._signer().sign_object(serialized_data, serializer=_PydanticSerializer)
 
 
-def _validate_s3_file_field_ref(value: Any) -> S3FileField[Any, Any]:
+def _validate_s3_file_field_ref(value: Any) -> S3FileField[Any, str | None]:
     if isinstance(value, S3FileField):
         return value
     if isinstance(value, str):
@@ -101,12 +101,12 @@ def _validate_s3_file_field_ref(value: Any) -> S3FileField[Any, Any]:
     raise ValueError(f"expected string, got {type(value).__name__}")
 
 
-def _serialize_s3_file_field_ref(value: S3FileField[Any, Any]) -> str:
+def _serialize_s3_file_field_ref(value: S3FileField[Any, str | None]) -> str:
     return value.id
 
 
 S3FileFieldRef = Annotated[
-    S3FileField[Any, Any],
+    S3FileField[Any, str | None],
     PlainValidator(_validate_s3_file_field_ref, json_schema_input_type=str),
     PlainSerializer(_serialize_s3_file_field_ref),
 ]

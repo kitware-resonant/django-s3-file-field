@@ -21,22 +21,22 @@ if TYPE_CHECKING:
     from typing_extensions import TypeVar
 
     # These generic parameters are already provided by django-stubs, but we can constrain the
-    # default for "_SetT_contra" further; note that even non-nullable field instances must accept
-    # None for setting, in order to clear the field.
+    # default for "_SetT_contra" further and add an upper bound for "_GetT_co". Note that even
+    # non-nullable field instances must accept None for setting, in order to clear the field.
     _SetT_contra = TypeVar("_SetT_contra", contravariant=True, default=str | File[Any] | None)
-    _GetT_co = TypeVar("_GetT_co", covariant=True, default=str)
+    _GetT_co = TypeVar("_GetT_co", bound=str | None, covariant=True, default=str)
 
     # "S3FileField" is generic at type-checking time (when used with the django-stubs Mypy plugin).
     # Declaring the field on a model and using that attribute should work fine (and provide
     # correct type information), and downstream code should rarely need to annotate a reference to
     # an S3FileField instance.
     #
-    # Internally, such references are annotated "S3FileField[Any, Any]", because:
+    # Internally, such references are annotated "S3FileField[Any, str | None]", because:
     # * A simple "S3FileField" would not match nullable field instances, which (while rare) have a
     #   broader "_GetT_co" type of "str | None".
     # * Within the class, "self" is "S3FileField[_SetT_contra, _GetT_co]" with both unsolved.
-    #   Calling "register_field(self)" requires "register_field" to accept "Any" types, since the
-    #   actual solved types could be different from the defaults.
+    #   Calling "register_field(self)" requires "register_field" to accept whatever they could be
+    #   solved to: only "Any" for the set type, and the bound of "_GetT_co" for the get type.
     # * The Pydantic Mypy plugin (inaccurately) types a model's constructor argument by the set
     #   type ("_SetT_contra") of the attribute, so models with an "S3FileFieldRef" attribute must
     #   have a set type of "Any" for the constructor to accept a field.
