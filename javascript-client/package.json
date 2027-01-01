@@ -36,7 +36,7 @@
     "@biomejs/biome": "2.6.12",
     "@resonant/biome-config": "0.5.0",
     "npm-run-all2": "9.1.0",
-    "rimraf": "6.1.6",
+    "rimraf": "6.1.7",
     "typescript": "7.1.2"
   },
   "engines": {
