@@ -183,9 +183,9 @@ class S3FileField(_FileFieldBase):
                         widget = S3FileInput
                 elif isinstance(widget, AdminFileWidget):
                     widget = S3FileInput(attrs=widget.attrs)
-        return super().formfield(
-            form_class=form_class, choices_form_class=choices_form_class, widget=widget, **kwargs
-        )
+        if form_class is not None:
+            kwargs["form_class"] = form_class
+        return super().formfield(choices_form_class=choices_form_class, widget=widget, **kwargs)
 
     @override
     def check(self, **kwargs: Any) -> list[CheckMessage]:
