@@ -89,7 +89,7 @@ class SignedModel(BaseModel, frozen=True, extra="forbid"):
         return self._signer().sign_object(serialized_data, serializer=_PydanticSerializer)
 
 
-def _validate_s3_file_field_ref(value: Any) -> S3FileField:
+def _validate_s3_file_field_ref(value: Any) -> S3FileField[Any, str | None]:
     if isinstance(value, S3FileField):
         return value
     if isinstance(value, str):
@@ -101,17 +101,12 @@ def _validate_s3_file_field_ref(value: Any) -> S3FileField:
     raise ValueError(f"expected string, got {type(value).__name__}")
 
 
-def _serialize_s3_file_field_ref(value: S3FileField) -> str:
+def _serialize_s3_file_field_ref(value: S3FileField[Any, str | None]) -> str:
     return value.id
 
 
-# mypy tries to infer a Pydantic model's constructor parameter type from the "__set__" of the
-# attribute's type; however, Pydantic models here just hold an S3FileField instance, so trying to
-# look at "__set__" would just confuse things, given all that Django does; thus, attributes with
-# this type need a "type: ignore[misc]".
-# See: https://github.com/typeddjango/django-stubs/issues/3937
 S3FileFieldRef = Annotated[
-    S3FileField,
+    S3FileField[Any, str | None],
     PlainValidator(_validate_s3_file_field_ref, json_schema_input_type=str),
     PlainSerializer(_serialize_s3_file_field_ref),
 ]

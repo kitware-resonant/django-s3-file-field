@@ -3,4 +3,6 @@
 # projects.
 from __future__ import annotations
 
-from .fields import S3FileField  # noqa: F401
+from .fields import S3FileField
+
+__all__ = ["S3FileField"]
