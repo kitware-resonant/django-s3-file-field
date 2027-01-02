@@ -243,14 +243,14 @@ def test_multipart_manager_generate_presigned_complete_body(
 
 
 @pytest.mark.parametrize("file_size", [10, mb(10), mb(12)], ids=["10B", "10MB", "12MB"])
-def test_multipart_manager_get_object_size(
+def test_multipart_manager_get_file_size(
     storage: Storage, multipart_manager: MultipartManager, file_size: int
 ) -> None:
     key = storage.get_alternative_name(f"object-with-size-{file_size}", "")
     # In theory, Storage.save can change the key, though this shouldn't happen with a randomized key
     key = storage.save(name=key, content=BytesIO(b"X" * file_size))
 
-    size = multipart_manager.get_object_size(
+    size = multipart_manager.get_file_size(
         object_key=key,
     )
 
@@ -259,9 +259,9 @@ def test_multipart_manager_get_object_size(
     storage.delete(key)
 
 
-def test_multipart_manager_get_object_size_not_found(multipart_manager: MultipartManager) -> None:
+def test_multipart_manager_get_file_size_not_found(multipart_manager: MultipartManager) -> None:
     with pytest.raises(ObjectNotFoundError):
-        multipart_manager.get_object_size(
+        multipart_manager.get_file_size(
             object_key="no-such-object",
         )
 

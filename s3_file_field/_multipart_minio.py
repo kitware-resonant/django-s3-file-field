@@ -76,7 +76,7 @@ class MinioMultipartManager(MultipartManager):
         )
 
     @override
-    def get_object_size(self, object_key: str) -> int:
+    def get_file_size(self, object_key: str) -> int:
         try:
             stats = self._client.stat_object(bucket_name=self._bucket_name, object_name=object_key)
         except minio.S3Error as e:

@@ -111,7 +111,7 @@ def finalize(request: Request) -> JsonResponse:
 
     multipart_manager = _multipart.MultipartManager.from_storage(upload_token.field.storage)
     try:
-        size = multipart_manager.get_object_size(upload_token.stored_name)
+        size = multipart_manager.get_file_size(upload_token.stored_name)
     except ObjectNotFoundError:
         return JsonResponse(
             {"detail": "The upload was not completed or the object has been deleted."}, status=400
