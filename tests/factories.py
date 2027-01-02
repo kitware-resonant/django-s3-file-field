@@ -38,7 +38,7 @@ class UploadTokenFactory(SignedModelFactory[UploadToken]):
         lambda o: o.field_model._meta.get_field("blob")
     )
     upload_id: factory.Faker[UploadToken, str] = factory.Faker("uuid4")
-    object_key = factory.Sequence(lambda n: f"{uuid4()}/test-{n}.jpg")
+    stored_name = factory.Sequence(lambda n: f"{uuid4()}/test-{n}.jpg")
 
 
 class FieldValueFactory(SignedModelFactory[FieldValue]):
@@ -52,7 +52,7 @@ class FieldValueFactory(SignedModelFactory[FieldValue]):
     field: factory.LazyAttribute[FieldValue, S3FileField] = factory.LazyAttribute(
         lambda o: o.field_model._meta.get_field(o.field_name)
     )
-    object_key = factory.Sequence(lambda n: f"{uuid4()}/test-{n}.jpg")
+    stored_name = factory.Sequence(lambda n: f"{uuid4()}/test-{n}.jpg")
     file_size = 12
 
 

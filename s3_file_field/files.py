@@ -74,4 +74,4 @@ class S3PlaceholderFile(_FileBase):
             # replayed against this field, which may have a different storage or validation policy.
             return None
         # Since the field is signed, we know the content is structurally valid
-        return cls(field, parsed.object_key, parsed.file_size)
+        return cls(field, parsed.stored_name, parsed.file_size)

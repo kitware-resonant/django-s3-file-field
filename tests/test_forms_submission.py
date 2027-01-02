@@ -36,7 +36,7 @@ if TYPE_CHECKING:
 
 
 def test_form_validation() -> None:
-    field_value = FieldValueFactory.build(object_key="key/file.txt", file_size=15)
+    field_value = FieldValueFactory.build(stored_name="key/file.txt", file_size=15)
     form = ResourceForm(data={"blob": field_value.model_dump()})
 
     assert form.is_valid()
@@ -51,7 +51,7 @@ def test_form_validation() -> None:
 def test_form_validation_content(stored_file_object: File[bytes]) -> None:
     """The cleaned value's content is readable from storage, as a clean method may need."""
     field_value = FieldValueFactory.build(
-        object_key=stored_file_object.name, file_size=stored_file_object.size
+        stored_name=stored_file_object.name, file_size=stored_file_object.size
     )
     form = ResourceForm(data={"blob": field_value.model_dump()})
 
@@ -130,7 +130,7 @@ def test_form_invalid_whitespace() -> None:
 
 def test_form_invalid_file_name_length() -> None:
     """A signed value with an overlong file name is rejected."""
-    field_value = FieldValueFactory.build(object_key="x" * 3000)
+    field_value = FieldValueFactory.build(stored_name="x" * 3000)
     form = ResourceForm(data={"blob": field_value.model_dump()})
 
     assert not form.is_valid()
@@ -140,10 +140,10 @@ def test_form_invalid_file_name_length() -> None:
 def test_form_multiple_fields() -> None:
     """Multiple S3FileFields on one form each accept a value minted for them."""
     blob_field_value = FieldValueFactory.build(
-        field_model=MultiResource, field_name="blob", object_key="key/file.txt"
+        field_model=MultiResource, field_name="blob", stored_name="key/file.txt"
     )
     optional_blob_field_value = FieldValueFactory.build(
-        field_model=MultiResource, field_name="optional_blob", object_key="key/optional_file.txt"
+        field_model=MultiResource, field_name="optional_blob", stored_name="key/optional_file.txt"
     )
     form = MultiResourceForm(
         data={
@@ -196,7 +196,7 @@ def test_form_direct_upload_invalid() -> None:
 
 def test_form_direct_upload_with_value() -> None:
     """A submitted value takes precedence over an accompanying direct file upload."""
-    field_value = FieldValueFactory.build(object_key="key/file.txt")
+    field_value = FieldValueFactory.build(stored_name="key/file.txt")
     form = ResourceForm(
         data={"blob": field_value.model_dump()},
         files=MultiValueDict({"blob": [SimpleUploadedFile("other.txt", b"other content")]}),
@@ -249,7 +249,7 @@ def test_form_edit_clear_required() -> None:
 def test_form_edit_replace() -> None:
     """On an edit form, a valid submitted value replaces the existing value."""
     instance = ResourceFactory.build(blob="old_key/file.txt")
-    field_value = FieldValueFactory.build(object_key="key/file.txt")
+    field_value = FieldValueFactory.build(stored_name="key/file.txt")
     form = ResourceForm(data={"blob": field_value.model_dump()}, instance=instance)
 
     assert form.is_valid()
@@ -270,7 +270,7 @@ def test_form_edit_disabled() -> None:
 
 def test_form_validation_model_validators() -> None:
     """The model field's validators run, as they do for any ModelForm."""
-    field_value = FieldValueFactory.build(field_model=ValidatedResource, object_key="key/file.txt")
+    field_value = FieldValueFactory.build(field_model=ValidatedResource, stored_name="key/file.txt")
     form = ValidatedResourceForm(data={"blob": field_value.model_dump()})
 
     assert form.is_valid()
@@ -278,7 +278,7 @@ def test_form_validation_model_validators() -> None:
 
 def test_form_validation_model_validators_invalid() -> None:
     """A value refused by the model field's validators fails with their error."""
-    field_value = FieldValueFactory.build(field_model=ValidatedResource, object_key="key/file.pdf")
+    field_value = FieldValueFactory.build(field_model=ValidatedResource, stored_name="key/file.pdf")
     form = ValidatedResourceForm(data={"blob": field_value.model_dump()})
 
     assert not form.is_valid()
@@ -296,7 +296,7 @@ def test_form_edit_clear_model_validators() -> None:
 
 @pytest.mark.django_db
 def test_form_instance_saved(mocker: MockerFixture) -> None:
-    field_value = FieldValueFactory.build(object_key="key/file.txt")
+    field_value = FieldValueFactory.build(stored_name="key/file.txt")
     form = ResourceForm(data={"blob": field_value.model_dump()})
     storage_save = mocker.spy(Resource._meta.get_field("blob").storage, "save")
 

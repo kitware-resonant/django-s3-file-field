@@ -22,14 +22,14 @@ from test_app.models import MultiResource
 def test_form_redisplay_create() -> None:
     """A completed upload is redisplayed when validation fails elsewhere on a create form."""
     field_value = FieldValueFactory.build(
-        field_model=MultiResource, field_name="optional_blob", object_key="key/file.txt"
+        field_model=MultiResource, field_name="optional_blob", stored_name="key/file.txt"
     )
     field_value_str = cast("str", field_value.model_dump())
     # "blob" is missing, so the form is invalid
     form = MultiResourceForm(data={"optional_blob": field_value_str})
 
     assert not form.is_valid()
-    # A pending upload is not yet validated, so it's named (from its storage key), but not linked
+    # A pending upload is not yet validated, so it's named (from its stored name), but not linked
     assert rendered_attrs(form["optional_blob"]) == {
         "name": "optional_blob",
         "id": "id_optional_blob",
@@ -97,7 +97,7 @@ def test_form_redisplay_edit_replace() -> None:
     """A replacement upload is redisplayed when validation fails elsewhere on an edit form."""
     instance = MultiResourceFactory.build(blob="", optional_blob="old_key/old_file.txt")
     field_value = FieldValueFactory.build(
-        field_model=MultiResource, field_name="optional_blob", object_key="key/file.txt"
+        field_model=MultiResource, field_name="optional_blob", stored_name="key/file.txt"
     )
     field_value_str = cast("str", field_value.model_dump())
     # "blob" is missing, so the form is invalid

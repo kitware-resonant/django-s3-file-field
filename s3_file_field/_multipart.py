@@ -81,7 +81,7 @@ class MultipartManager(ABC):
 
     def initiate_upload(
         self,
-        object_key: str,
+        stored_name: str,
         file_size: int,
         content_type: str,
     ) -> PresignedUpload:
@@ -89,7 +89,7 @@ class MultipartManager(ABC):
             raise UploadTooLargeError
 
         upload_id = self._create_upload_id(
-            object_key,
+            stored_name,
             content_type,
         )
         parts = [
@@ -97,7 +97,7 @@ class MultipartManager(ABC):
                 part_number=part_number,
                 size=part_size,
                 url=self._generate_presigned_part_url(
-                    upload_id, object_key, part_number, part_size
+                    upload_id, stored_name, part_number, part_size
                 ),
             )
             for part_number, part_size in self._iter_part_sizes(file_size)
@@ -105,9 +105,9 @@ class MultipartManager(ABC):
         return PresignedUpload(upload_id=upload_id, parts=parts)
 
     def complete_upload(
-        self, upload_id: str, object_key: str, parts: list[CompletedPart]
+        self, upload_id: str, stored_name: str, parts: list[CompletedPart]
     ) -> PresignedCompletion:
-        url = self._generate_presigned_complete_url(upload_id, object_key)
+        url = self._generate_presigned_complete_url(upload_id, stored_name)
         body = self._generate_presigned_complete_body(parts)
         return PresignedCompletion(url=url, body=body)
 

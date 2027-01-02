@@ -81,8 +81,8 @@ def test_full_upload_flow(
     initiation = resp.json()
     assert isinstance(initiation, dict)
     upload_token = initiation["upload_token"]
-    # The object key is opaque to a client; read it as the server does
-    object_key = UploadToken.model_validate(upload_token).object_key
+    # The stored name is opaque to a client; read it as the server does
+    stored_name = UploadToken.model_validate(upload_token).stored_name
 
     # Perform the upload
     completed_parts = []
@@ -121,7 +121,7 @@ def test_full_upload_flow(
     complete_resp.raise_for_status()
 
     # Verify the object is present in the store
-    assert default_storage.exists(object_key)
+    assert default_storage.exists(stored_name)
 
     # Finalize the upload
     resp = api_client.post(
@@ -137,8 +137,8 @@ def test_full_upload_flow(
     }
 
     # Verify that the Content headers were stored correctly on the object
-    object_resp = requests.get(default_storage.url(object_key), timeout=5)
+    object_resp = requests.get(default_storage.url(stored_name), timeout=5)
     assert resp.status_code == 200
     assert object_resp.headers["Content-Type"] == "text/plain"
 
-    default_storage.delete(object_key)
+    default_storage.delete(stored_name)
