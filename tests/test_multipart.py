@@ -28,6 +28,7 @@ if TYPE_CHECKING:
     from collections.abc import Callable
 
     import mypy_boto3_s3 as s3
+    from pytest_django.fixtures import Settings
     from pytest_mock import MockerFixture
 
 
@@ -152,6 +153,26 @@ def test_multipart_manager_complete_upload(
     assert presigned_completion
     assert presigned_completion.url
     assert presigned_completion.body
+
+
+def test_multipart_manager_complete_upload_location(settings: Settings) -> None:
+    settings.AWS_LOCATION = "test-location"
+    storage = s3_storage_factory()
+    multipart_manager = S3MultipartManager(storage)
+    stored_name = storage.get_alternative_name("new-object", "")
+
+    presigned_upload = multipart_manager.initiate_upload(stored_name, 10, "text/plain")
+    [part] = presigned_upload.parts
+    etag = requests.put(part.url, data=b"a" * 10, timeout=5).headers["ETag"]
+    presigned_completion = multipart_manager.complete_upload(
+        presigned_upload.upload_id, stored_name, [CompletedPart(part_number=1, etag=etag)]
+    )
+    requests.post(presigned_completion.url, data=presigned_completion.body, timeout=5)
+
+    assert storage.exists(stored_name)
+    assert multipart_manager.get_file_size(stored_name) == 10
+
+    storage.delete(stored_name)
 
 
 def test_multipart_manager_test_upload(multipart_manager: MultipartManager) -> None:

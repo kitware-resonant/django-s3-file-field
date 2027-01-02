@@ -98,3 +98,9 @@ object back to a model in the database.
   `S3MultipartManager` (`django-storages`) and `MinioMultipartManager`
   (`django-minio-storage`) implement the storage-specific presigning. It is selected at
   request time from the field's Django `Storage`.
+- **A file is addressed by its stored name, as Django does.** The `stored_name` is what
+  Django calls a file's `name`: what a `Storage` accepts and what the model field stores.
+  The key of the object in the bucket can differ (`S3Storage` prefixes its `location`).
+  Tokens, views, and the public methods of `MultipartManager` carry only stored names.
+  Each backend maps a stored name to its object key in one place, exactly as its
+  `Storage` does, so an upload is stored where the `Storage` will look for it.
