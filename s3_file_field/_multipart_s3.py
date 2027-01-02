@@ -42,6 +42,10 @@ class S3MultipartManager(MultipartManager):
         return str(signature_version) == "s3v4-query"
 
     @override
+    def _object_key(self, stored_name: str) -> str:
+        return stored_name
+
+    @override
     def _create_upload_id(
         self,
         object_key: str,
@@ -94,7 +98,7 @@ class S3MultipartManager(MultipartManager):
         )
 
     @override
-    def get_file_size(self, object_key: str) -> int:
+    def _get_object_size(self, object_key: str) -> int:
         try:
             stats = self._client.head_object(
                 Bucket=self._bucket_name,

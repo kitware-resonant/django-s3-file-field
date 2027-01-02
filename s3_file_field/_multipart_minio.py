@@ -23,6 +23,11 @@ class MinioMultipartManager(MultipartManager):
         self._signing_client: minio.Minio = getattr(storage, "base_url_client", storage.client)
 
     @override
+    def _object_key(self, stored_name: str) -> str:
+        # MinioStorage has no prefix; it uses a stored name as the key of the object
+        return stored_name
+
+    @override
     def _create_upload_id(
         self,
         object_key: str,
@@ -76,7 +81,7 @@ class MinioMultipartManager(MultipartManager):
         )
 
     @override
-    def get_file_size(self, object_key: str) -> int:
+    def _get_object_size(self, object_key: str) -> int:
         try:
             stats = self._client.stat_object(bucket_name=self._bucket_name, object_name=object_key)
         except minio.S3Error as e:

@@ -88,8 +88,9 @@ class MultipartManager(ABC):
         if file_size > self.max_upload_size:
             raise UploadTooLargeError
 
+        object_key = self._object_key(stored_name)
         upload_id = self._create_upload_id(
-            stored_name,
+            object_key,
             content_type,
         )
         parts = [
@@ -97,7 +98,7 @@ class MultipartManager(ABC):
                 part_number=part_number,
                 size=part_size,
                 url=self._generate_presigned_part_url(
-                    upload_id, stored_name, part_number, part_size
+                    upload_id, object_key, part_number, part_size
                 ),
             )
             for part_number, part_size in self._iter_part_sizes(file_size)
@@ -107,7 +108,7 @@ class MultipartManager(ABC):
     def complete_upload(
         self, upload_id: str, stored_name: str, parts: list[CompletedPart]
     ) -> PresignedCompletion:
-        url = self._generate_presigned_complete_url(upload_id, stored_name)
+        url = self._generate_presigned_complete_url(upload_id, self._object_key(stored_name))
         body = self._generate_presigned_complete_body(parts)
         return PresignedCompletion(url=url, body=body)
 
@@ -127,8 +128,11 @@ class MultipartManager(ABC):
         body += "</CompleteMultipartUpload>"
         return body
 
+    def get_file_size(self, stored_name: str) -> int:
+        return self._get_object_size(self._object_key(stored_name))
+
     def test_upload(self) -> None:
-        object_key = ".s3-file-field-test-file"
+        object_key = self._object_key(".s3-file-field-test-file")
         # TODO: is it possible to use a shorter timeout?
         upload_id = self._create_upload_id(object_key, "application/octet-stream")
         self._abort_upload_id(upload_id, object_key)
@@ -171,6 +175,10 @@ class MultipartManager(ABC):
     _url_expiration = timedelta(hours=24)
 
     @abstractmethod
+    def _object_key(self, stored_name: str) -> str:
+        """Return the object key under which the Storage stores a file, given its stored name."""
+
+    @abstractmethod
     def _create_upload_id(
         self,
         object_key: str,
@@ -189,7 +197,7 @@ class MultipartManager(ABC):
     def _generate_presigned_complete_url(self, upload_id: str, object_key: str) -> str: ...
 
     @abstractmethod
-    def get_file_size(self, object_key: str) -> int: ...
+    def _get_object_size(self, object_key: str) -> int: ...
 
     @classmethod
     def _iter_part_sizes(cls, file_size: int) -> Iterator[tuple[int, int]]:
