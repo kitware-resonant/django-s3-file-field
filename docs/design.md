@@ -40,7 +40,7 @@ sequenceDiagram
     Django-->>Client: FieldValue
 
     Client->>Django: Django form / REST API submission,<br/>with FieldValue in place of file bytes
-    Note over Django: Verify signature,<br/>attach the object key to the model field
+    Note over Django: Verify signature,<br/>attach the stored name to the model field
 ```
 
 `initiate` and `complete` bound the S3 multipart upload lifecycle (they presign S3's own
@@ -62,11 +62,11 @@ object back to a model in the database.
   form field and the DRF serializer field.
 - **An upload targets a specific `S3FileField` instance.** The initiation request
   identifies it by a stringified reference; that `S3FileField`'s options determine both
-  the generated object key and the Django `Storage` used for every S3 interaction.
+  the generated stored name and the Django `Storage` used for every S3 interaction.
 - **The server is stateless.** No database rows track in-flight uploads. All upload
-  state (`field`, `upload_id`, `object_key`) travels in the `UploadToken`: a signed,
+  state (`field`, `upload_id`, `stored_name`) travels in the `UploadToken`: a signed,
   timestamped, opaque string the client must return at subsequent stages. The final
-  `field_value` is likewise a signed claim (`FieldValue`: `field`, `object_key`,
+  `field_value` is likewise a signed claim (`FieldValue`: `field`, `stored_name`,
   `file_size`), so any later Django form or DRF serializer submission is verifiable
   without shared state.
 - **The client is untrusted.** Every inbound payload is validated by a Pydantic model
@@ -81,7 +81,7 @@ object back to a model in the database.
   `S3FileSerializerField` field verifies it (both the signature and that it is bound to
   that same `S3FileField`, so a `FieldValue` cannot be replayed against a different
   field) and substitutes a placeholder file (`S3PlaceholderFile`), which is saved by
-  Django as a simple string reference to the S3 key, without needing to access S3.
+  Django as a simple string reference (the stored name), without needing to access S3.
   The submitted value has three forms, which the form widget and serializer field both
   translate to Django's conventions, so clients see only the opaque `FieldValue`:
   - a `FieldValue` string sets the file;
@@ -98,3 +98,9 @@ object back to a model in the database.
   `S3MultipartManager` (`django-storages`) and `MinioMultipartManager`
   (`django-minio-storage`) implement the storage-specific presigning. It is selected at
   request time from the field's Django `Storage`.
+- **A file is addressed by its stored name, as Django does.** The `stored_name` is what
+  Django calls a file's `name`: what a `Storage` accepts and what the model field stores.
+  The key of the object in the bucket can differ (`S3Storage` prefixes its `location`).
+  Tokens, views, and the public methods of `MultipartManager` carry only stored names.
+  Each backend maps a stored name to its object key in one place, exactly as its
+  `Storage` does, so an upload is stored where the `Storage` will look for it.

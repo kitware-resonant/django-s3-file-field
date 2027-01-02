@@ -33,7 +33,7 @@ if TYPE_CHECKING:
 
 
 def test_serializer_validation() -> None:
-    field_value = FieldValueFactory.build(object_key="key/file.txt", file_size=15)
+    field_value = FieldValueFactory.build(stored_name="key/file.txt", file_size=15)
     serializer = ResourceSerializer(data={"blob": field_value.model_dump()})
 
     assert serializer.is_valid()
@@ -45,7 +45,7 @@ def test_serializer_validation() -> None:
 def test_serializer_validation_content(stored_file_object: File[bytes]) -> None:
     """The validated value's content is readable from storage, as a validator may need."""
     field_value = FieldValueFactory.build(
-        object_key=stored_file_object.name, file_size=stored_file_object.size
+        stored_name=stored_file_object.name, file_size=stored_file_object.size
     )
     serializer = ResourceSerializer(data={"blob": field_value.model_dump()})
 
@@ -160,7 +160,7 @@ def test_serializer_update_clear_required() -> None:
 def test_serializer_update_replace() -> None:
     """On an update, a valid submitted value replaces the existing value."""
     resource = ResourceFactory.build(blob="old_key/file.txt")
-    field_value = FieldValueFactory.build(object_key="key/file.txt")
+    field_value = FieldValueFactory.build(stored_name="key/file.txt")
     serializer = ResourceSerializer(resource, data={"blob": field_value.model_dump()})
 
     assert serializer.is_valid()
@@ -184,7 +184,7 @@ def test_serializer_invalid_whitespace() -> None:
 
 def test_serializer_invalid_file_name_length() -> None:
     """A signed value with an overlong file name is rejected."""
-    field_value = FieldValueFactory.build(object_key="x" * 3000)
+    field_value = FieldValueFactory.build(stored_name="x" * 3000)
     serializer = ResourceSerializer(data={"blob": field_value.model_dump()})
 
     assert not serializer.is_valid()
@@ -194,10 +194,10 @@ def test_serializer_invalid_file_name_length() -> None:
 def test_serializer_multiple_fields() -> None:
     """Multiple S3FileFields on one serializer each accept a value minted for them."""
     blob_field_value = FieldValueFactory.build(
-        field_model=MultiResource, field_name="blob", object_key="key/file.txt"
+        field_model=MultiResource, field_name="blob", stored_name="key/file.txt"
     )
     optional_blob_field_value = FieldValueFactory.build(
-        field_model=MultiResource, field_name="optional_blob", object_key="key/optional_file.txt"
+        field_model=MultiResource, field_name="optional_blob", stored_name="key/optional_file.txt"
     )
     serializer = MultiResourceSerializer(
         data={
@@ -260,7 +260,7 @@ def test_serializer_validation_oversized() -> None:
 
 def test_serializer_validation_model_validators() -> None:
     """The model field's validators run against the validated value, as a ModelSerializer does."""
-    field_value = FieldValueFactory.build(field_model=ValidatedResource, object_key="key/file.txt")
+    field_value = FieldValueFactory.build(field_model=ValidatedResource, stored_name="key/file.txt")
     serializer = ValidatedResourceSerializer(data={"blob": field_value.model_dump()})
 
     assert serializer.is_valid()
@@ -268,7 +268,7 @@ def test_serializer_validation_model_validators() -> None:
 
 def test_serializer_validation_model_validators_invalid() -> None:
     """A value refused by the model field's validators fails with their error."""
-    field_value = FieldValueFactory.build(field_model=ValidatedResource, object_key="key/file.pdf")
+    field_value = FieldValueFactory.build(field_model=ValidatedResource, stored_name="key/file.pdf")
     serializer = ValidatedResourceSerializer(data={"blob": field_value.model_dump()})
 
     assert not serializer.is_valid()
@@ -286,7 +286,7 @@ def test_serializer_update_clear_model_validators() -> None:
 
 @pytest.mark.django_db
 def test_serializer_save_create(mocker: MockerFixture) -> None:
-    field_value = FieldValueFactory.build(object_key="key/file.txt")
+    field_value = FieldValueFactory.build(stored_name="key/file.txt")
     serializer = ResourceSerializer(data={"blob": field_value.model_dump()})
     storage_save = mocker.spy(Resource._meta.get_field("blob").storage, "save")
 
@@ -301,7 +301,7 @@ def test_serializer_save_create(mocker: MockerFixture) -> None:
 
 @pytest.mark.django_db
 def test_serializer_save_update(mocker: MockerFixture) -> None:
-    field_value = FieldValueFactory.build(object_key="key/file.txt")
+    field_value = FieldValueFactory.build(stored_name="key/file.txt")
     resource = ResourceFactory.build(blob="old_key/file.txt")
     resource.save()
     serializer = ResourceSerializer(resource, data={"blob": field_value.model_dump()})

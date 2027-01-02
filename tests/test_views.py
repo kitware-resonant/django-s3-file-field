@@ -8,11 +8,10 @@ import pytest
 import requests
 
 from fuzzy import FUZZY_POSITIVE_INT, FUZZY_URL, Fuzzy
-from s3_file_field._multipart import MultipartManager
+from s3_file_field._schemas import UploadToken
 from s3_file_field._sizes import mb
 
 if TYPE_CHECKING:
-    from pytest_mock import MockerFixture
     from rest_framework.test import APIClient
 
 
@@ -66,10 +65,7 @@ def test_initiate_content_type_invalid(api_client: APIClient) -> None:
 def test_full_upload_flow(
     api_client: APIClient,
     file_size: int,
-    mocker: MockerFixture,
 ) -> None:
-    initiate_upload_spy = mocker.spy(MultipartManager, "initiate_upload")
-
     # Initiate the multipart upload
     resp = api_client.post(
         reverse("s3_file_field:initiate"),
@@ -85,8 +81,8 @@ def test_full_upload_flow(
     initiation = resp.json()
     assert isinstance(initiation, dict)
     upload_token = initiation["upload_token"]
-    # The response does not contain the object_key; capture it from the server internals
-    object_key: str = initiate_upload_spy.spy_return.object_key
+    # The stored name is opaque to a client; read it as the server does
+    stored_name = UploadToken.model_validate(upload_token).stored_name
 
     # Perform the upload
     completed_parts = []
@@ -125,7 +121,7 @@ def test_full_upload_flow(
     complete_resp.raise_for_status()
 
     # Verify the object is present in the store
-    assert default_storage.exists(object_key)
+    assert default_storage.exists(stored_name)
 
     # Finalize the upload
     resp = api_client.post(
@@ -141,8 +137,8 @@ def test_full_upload_flow(
     }
 
     # Verify that the Content headers were stored correctly on the object
-    object_resp = requests.get(default_storage.url(object_key), timeout=5)
+    object_resp = requests.get(default_storage.url(stored_name), timeout=5)
     assert resp.status_code == 200
     assert object_resp.headers["Content-Type"] == "text/plain"
 
-    default_storage.delete(object_key)
+    default_storage.delete(stored_name)

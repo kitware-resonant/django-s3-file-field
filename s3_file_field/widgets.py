@@ -89,14 +89,14 @@ class S3FileInput(Widget):
             existing = value.initial
             if isinstance(value.data, str):
                 # A pending FieldValue shouldn't provide a URL (the upload is not yet validated, so
-                # it shouldn't be served), but its storage key still names it
+                # it shouldn't be served), but its stored name still identifies it
                 try:
                     parsed = FieldValue.model_validate(value.data)
                 except PydanticValidationError:
                     # The value is still rendered, but will be rejected if resubmitted
                     pass
                 else:
-                    attrs["pending-name"] = posixpath.basename(parsed.object_key)
+                    attrs["pending-name"] = posixpath.basename(parsed.stored_name)
         else:
             # Otherwise, only the existing file (if any) is displayed
             existing = value

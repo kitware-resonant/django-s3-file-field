@@ -16,11 +16,18 @@ class MinioMultipartManager(MultipartManager):
     max_object_size = tb(50)
 
     def __init__(self, storage: MinioStorage):
+        self._storage = storage
         self._client: minio.Minio = storage.client
         self._bucket_name: str = storage.bucket_name
         # To support MinioStorage's "base_url" functionality, an alternative client must be used
         # for pre-signing URLs when it exists
         self._signing_client: minio.Minio = getattr(storage, "base_url_client", storage.client)
+
+    @override
+    def _object_key(self, stored_name: str) -> str:
+        # All MinioStorage methods translate a stored name in exactly this way.
+        object_key: str = self._storage._sanitize_path(stored_name)  # type: ignore[no-untyped-call]  # noqa: SLF001
+        return object_key
 
     @override
     def _create_upload_id(
@@ -76,7 +83,7 @@ class MinioMultipartManager(MultipartManager):
         )
 
     @override
-    def get_object_size(self, object_key: str) -> int:
+    def _get_object_size(self, object_key: str) -> int:
         try:
             stats = self._client.stat_object(bucket_name=self._bucket_name, object_name=object_key)
         except minio.S3Error as e:

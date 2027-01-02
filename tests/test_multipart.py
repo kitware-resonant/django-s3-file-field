@@ -28,6 +28,7 @@ if TYPE_CHECKING:
     from collections.abc import Callable
 
     import mypy_boto3_s3 as s3
+    from pytest_django.fixtures import Settings
     from pytest_mock import MockerFixture
 
 
@@ -146,12 +147,32 @@ def test_multipart_manager_complete_upload(
 
     presigned_completion = multipart_manager.complete_upload(
         upload_id=presigned_upload.upload_id,
-        object_key=presigned_upload.object_key,
+        stored_name="new-object",
         parts=completed_parts,
     )
     assert presigned_completion
     assert presigned_completion.url
     assert presigned_completion.body
+
+
+def test_multipart_manager_complete_upload_location(settings: Settings) -> None:
+    settings.AWS_LOCATION = "test-location"
+    storage = s3_storage_factory()
+    multipart_manager = S3MultipartManager(storage)
+    stored_name = storage.get_alternative_name("new-object", "")
+
+    presigned_upload = multipart_manager.initiate_upload(stored_name, 10, "text/plain")
+    [part] = presigned_upload.parts
+    etag = requests.put(part.url, data=b"a" * 10, timeout=5).headers["ETag"]
+    presigned_completion = multipart_manager.complete_upload(
+        presigned_upload.upload_id, stored_name, [CompletedPart(part_number=1, etag=etag)]
+    )
+    requests.post(presigned_completion.url, data=presigned_completion.body, timeout=5)
+
+    assert storage.exists(stored_name)
+    assert multipart_manager.get_file_size(stored_name) == 10
+
+    storage.delete(stored_name)
 
 
 def test_multipart_manager_test_upload(multipart_manager: MultipartManager) -> None:
@@ -243,26 +264,26 @@ def test_multipart_manager_generate_presigned_complete_body(
 
 
 @pytest.mark.parametrize("file_size", [10, mb(10), mb(12)], ids=["10B", "10MB", "12MB"])
-def test_multipart_manager_get_object_size(
+def test_multipart_manager_get_file_size(
     storage: Storage, multipart_manager: MultipartManager, file_size: int
 ) -> None:
-    key = storage.get_alternative_name(f"object-with-size-{file_size}", "")
-    # In theory, Storage.save can change the key, though this shouldn't happen with a randomized key
-    key = storage.save(name=key, content=BytesIO(b"X" * file_size))
+    stored_name = storage.get_alternative_name(f"object-with-size-{file_size}", "")
+    # In theory, Storage.save can change the name, though this shouldn't happen when randomized
+    stored_name = storage.save(name=stored_name, content=BytesIO(b"X" * file_size))
 
-    size = multipart_manager.get_object_size(
-        object_key=key,
+    size = multipart_manager.get_file_size(
+        stored_name=stored_name,
     )
 
     assert size == file_size
 
-    storage.delete(key)
+    storage.delete(stored_name)
 
 
-def test_multipart_manager_get_object_size_not_found(multipart_manager: MultipartManager) -> None:
+def test_multipart_manager_get_file_size_not_found(multipart_manager: MultipartManager) -> None:
     with pytest.raises(ObjectNotFoundError):
-        multipart_manager.get_object_size(
-            object_key="no-such-object",
+        multipart_manager.get_file_size(
+            stored_name="no-such-object",
         )
 
 

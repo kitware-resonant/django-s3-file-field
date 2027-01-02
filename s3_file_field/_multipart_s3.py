@@ -4,6 +4,7 @@ from http import HTTPStatus
 from typing import TYPE_CHECKING, override
 
 from botocore.exceptions import ClientError
+from storages.utils import clean_name
 
 from ._sizes import tb
 
@@ -20,6 +21,7 @@ class S3MultipartManager(MultipartManager):
     max_object_size = tb(5)
 
     def __init__(self, storage: S3Storage) -> None:
+        self._storage = storage
         resource: s3.ServiceResource = storage.connection
         self._client: s3.Client = resource.meta.client
         self._bucket_name: str = storage.bucket_name
@@ -40,6 +42,12 @@ class S3MultipartManager(MultipartManager):
         )
         # A non-string (the botocore.UNSIGNED sentinel) is correctly reported as False
         return str(signature_version) == "s3v4-query"
+
+    @override
+    def _object_key(self, stored_name: str) -> str:
+        # All S3Storage methods translate a stored name in exactly this way.
+        object_key: str = self._storage._normalize_name(clean_name(stored_name))  # noqa: SLF001
+        return object_key
 
     @override
     def _create_upload_id(
@@ -94,7 +102,7 @@ class S3MultipartManager(MultipartManager):
         )
 
     @override
-    def get_object_size(self, object_key: str) -> int:
+    def _get_object_size(self, object_key: str) -> int:
         try:
             stats = self._client.head_object(
                 Bucket=self._bucket_name,

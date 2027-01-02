@@ -42,7 +42,8 @@ class UploadToken(SignedModel, frozen=True, extra="forbid"):
 
     field: S3FileFieldRef
     upload_id: str
-    object_key: str
+    # The file's name in the field's storage, as will be saved to the field
+    stored_name: str
 
 
 class PresignedPart(BaseModel, frozen=True, extra="forbid"):
@@ -90,9 +91,9 @@ class FieldValue(SignedModel, frozen=True, extra="forbid"):
     salt = "s3_file_field.FieldValue"
 
     field: S3FileFieldRef
-    # The server never mints empty object keys; an empty name would also be treated as an
+    # The server never mints empty stored names; an empty name would also be treated as an
     # empty value by "django.forms.FileField.to_python", changing the meaning of the value
-    object_key: Annotated[str, StringConstraints(min_length=1)]
+    stored_name: Annotated[str, StringConstraints(min_length=1)]
     file_size: Annotated[int, Field(gt=0)]
 
 

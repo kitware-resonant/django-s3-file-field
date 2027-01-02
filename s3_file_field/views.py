@@ -29,12 +29,12 @@ def initiate(request: Request) -> JsonResponse:
     # TODO: The first argument to generate_filename() is an instance of the model.
     # We do not and will never have an instance of the model during field upload.
     # Maybe we need a different generate method/upload_to with a different signature?
-    object_key = initiation_request.field.generate_filename(None, initiation_request.file_name)  # type: ignore[arg-type]
+    stored_name = initiation_request.field.generate_filename(None, initiation_request.file_name)  # type: ignore[arg-type]
 
     multipart_manager = _multipart.MultipartManager.from_storage(initiation_request.field.storage)
     try:
         presigned_upload = multipart_manager.initiate_upload(
-            object_key,
+            stored_name,
             initiation_request.file_size,
             initiation_request.content_type,
         )
@@ -47,7 +47,7 @@ def initiate(request: Request) -> JsonResponse:
             upload_token=_schemas.UploadToken.model_construct(
                 field=initiation_request.field,
                 upload_id=presigned_upload.upload_id,
-                object_key=presigned_upload.object_key,
+                stored_name=stored_name,
             ),
             parts=[
                 _schemas.PresignedPart(
@@ -78,7 +78,7 @@ def complete(request: Request) -> JsonResponse:
     )
     presigned_completion = multipart_manager.complete_upload(
         upload_id=completion_request.upload_token.upload_id,
-        object_key=completion_request.upload_token.object_key,
+        stored_name=completion_request.upload_token.stored_name,
         parts=[
             _multipart.CompletedPart(
                 part_number=part.part_number,
@@ -111,7 +111,7 @@ def finalize(request: Request) -> JsonResponse:
 
     multipart_manager = _multipart.MultipartManager.from_storage(upload_token.field.storage)
     try:
-        size = multipart_manager.get_object_size(upload_token.object_key)
+        size = multipart_manager.get_file_size(upload_token.stored_name)
     except ObjectNotFoundError:
         return JsonResponse(
             {"detail": "The upload was not completed or the object has been deleted."}, status=400
@@ -121,9 +121,9 @@ def finalize(request: Request) -> JsonResponse:
     max_size = upload_token.field.effective_max_size
     if size > max_size:
         # The object is already fully uploaded, so remove it
-        upload_token.field.storage.delete(upload_token.object_key)
+        upload_token.field.storage.delete(upload_token.stored_name)
         raise SuspiciousOperation(
-            f"Uploaded object {upload_token.object_key!r} is {size} bytes, "
+            f"Uploaded file {upload_token.stored_name!r} is {size} bytes, "
             f"exceeding the maximum of {max_size} bytes."
         )
 
@@ -131,7 +131,7 @@ def finalize(request: Request) -> JsonResponse:
         _schemas.FinalizationResponse(
             field_value=_schemas.FieldValue.model_construct(
                 field=upload_token.field,
-                object_key=upload_token.object_key,
+                stored_name=upload_token.stored_name,
                 file_size=size,
             ),
         ).model_dump(),

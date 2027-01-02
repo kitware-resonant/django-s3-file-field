@@ -20,14 +20,14 @@ if TYPE_CHECKING:
 @pytest.fixture
 def stored_file_object() -> Generator[File[bytes]]:
     """Return a File object, already saved directly into the default Storage."""
-    # Ensure the name is always randomized, even if the key doesn't exist already
-    key = default_storage.get_alternative_name("test_key", "")
-    # In theory, Storage.save can change the key, though this shouldn't happen with a randomized key
-    key = default_storage.save(key, ContentFile(b"test content"))
+    # Ensure the name is always randomized, even if it doesn't exist already
+    stored_name = default_storage.get_alternative_name("test_key", "")
+    # In theory, Storage.save can change the name, though this shouldn't happen when randomized
+    stored_name = default_storage.save(stored_name, ContentFile(b"test content"))
     # Storage.open will return a File object, which knows its size and can access its content
-    with default_storage.open(key) as file_object:
+    with default_storage.open(stored_name) as file_object:
         yield file_object
-    default_storage.delete(key)
+    default_storage.delete(stored_name)
 
 
 @pytest.fixture
@@ -41,7 +41,7 @@ def s3ff_field_value_factory() -> Callable[[File[bytes], S3FileField[Any, str | 
             raise ValueError("The file object must have a name.")
         field_value = FieldValue.model_construct(
             field=field,
-            object_key=file_object.name,
+            stored_name=file_object.name,
             file_size=file_object.size,
         ).model_dump()
         # SignedModel serializes itself to a str, but type stubs cannot express this
