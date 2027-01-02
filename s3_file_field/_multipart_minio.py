@@ -16,6 +16,7 @@ class MinioMultipartManager(MultipartManager):
     max_object_size = tb(50)
 
     def __init__(self, storage: MinioStorage):
+        self._storage = storage
         self._client: minio.Minio = storage.client
         self._bucket_name: str = storage.bucket_name
         # To support MinioStorage's "base_url" functionality, an alternative client must be used
@@ -24,8 +25,9 @@ class MinioMultipartManager(MultipartManager):
 
     @override
     def _object_key(self, stored_name: str) -> str:
-        # MinioStorage has no prefix; it uses a stored name as the key of the object
-        return stored_name
+        # All MinioStorage methods translate a stored name in exactly this way.
+        object_key: str = self._storage._sanitize_path(stored_name)  # type: ignore[no-untyped-call]  # noqa: SLF001
+        return object_key
 
     @override
     def _create_upload_id(
