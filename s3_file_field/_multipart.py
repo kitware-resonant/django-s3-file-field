@@ -24,7 +24,6 @@ class PresignedPart:
 @dataclass(frozen=True)
 class PresignedUpload:
     upload_id: str
-    object_key: str
     parts: list[PresignedPart]
 
 
@@ -103,7 +102,7 @@ class MultipartManager(ABC):
             )
             for part_number, part_size in self._iter_part_sizes(file_size)
         ]
-        return PresignedUpload(upload_id=upload_id, object_key=object_key, parts=parts)
+        return PresignedUpload(upload_id=upload_id, parts=parts)
 
     def complete_upload(
         self, upload_id: str, object_key: str, parts: list[CompletedPart]

@@ -8,11 +8,10 @@ import pytest
 import requests
 
 from fuzzy import FUZZY_POSITIVE_INT, FUZZY_URL, Fuzzy
-from s3_file_field._multipart import MultipartManager
+from s3_file_field._schemas import UploadToken
 from s3_file_field._sizes import mb
 
 if TYPE_CHECKING:
-    from pytest_mock import MockerFixture
     from rest_framework.test import APIClient
 
 
@@ -66,10 +65,7 @@ def test_initiate_content_type_invalid(api_client: APIClient) -> None:
 def test_full_upload_flow(
     api_client: APIClient,
     file_size: int,
-    mocker: MockerFixture,
 ) -> None:
-    initiate_upload_spy = mocker.spy(MultipartManager, "initiate_upload")
-
     # Initiate the multipart upload
     resp = api_client.post(
         reverse("s3_file_field:initiate"),
@@ -85,8 +81,8 @@ def test_full_upload_flow(
     initiation = resp.json()
     assert isinstance(initiation, dict)
     upload_token = initiation["upload_token"]
-    # The response does not contain the object_key; capture it from the server internals
-    object_key: str = initiate_upload_spy.spy_return.object_key
+    # The object key is opaque to a client; read it as the server does
+    object_key = UploadToken.model_validate(upload_token).object_key
 
     # Perform the upload
     completed_parts = []

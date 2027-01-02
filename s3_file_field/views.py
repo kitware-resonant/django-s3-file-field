@@ -47,7 +47,7 @@ def initiate(request: Request) -> JsonResponse:
             upload_token=_schemas.UploadToken.model_construct(
                 field=initiation_request.field,
                 upload_id=presigned_upload.upload_id,
-                object_key=presigned_upload.object_key,
+                object_key=object_key,
             ),
             parts=[
                 _schemas.PresignedPart(

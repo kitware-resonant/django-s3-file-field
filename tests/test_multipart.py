@@ -146,7 +146,7 @@ def test_multipart_manager_complete_upload(
 
     presigned_completion = multipart_manager.complete_upload(
         upload_id=presigned_upload.upload_id,
-        object_key=presigned_upload.object_key,
+        object_key="new-object",
         parts=completed_parts,
     )
     assert presigned_completion
